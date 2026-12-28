@@ -1,5 +1,4 @@
 [![StepSecurity Maintained Action](https://raw.githubusercontent.com/step-security/maintained-actions-assets/main/assets/maintained-action-banner.png)](https://docs.stepsecurity.io/actions/stepsecurity-maintained-actions)
-
 # Scan your code with SonarQube [![QA Main](https://github.com/step-security/sonarqube-scan-action/actions/workflows/qa-main.yml/badge.svg)](https://github.com/step-security/sonarqube-scan-action/actions/workflows/qa-main.yml) [![QA Install Build Wrapper](https://github.com/step-security/sonarqube-scan-action/actions/workflows/qa-install-build-wrapper.yml/badge.svg)](https://github.com/step-security/sonarqube-scan-action/actions/workflows/qa-install-build-wrapper.yml) [![QA Scripts](https://github.com/step-security/sonarqube-scan-action/actions/workflows/qa-scripts.yml/badge.svg)](https://github.com/step-security/sonarqube-scan-action/actions/workflows/qa-scripts.yml) [![QA Deprecated C and C++ Action](https://github.com/step-security/sonarqube-scan-action/actions/workflows/qa-deprecated-c-cpp.yml/badge.svg)](https://github.com/step-security/sonarqube-scan-action/actions/workflows/qa-deprecated-c-cpp.yml)
 
 <picture>
@@ -15,6 +14,7 @@ This GitHub Action integrates continuous code quality and security analysis dire
 ### What is SonarQube?
  [SonarQube Server](https://www.sonarsource.com/products/sonarqube/) and [SonarQube Cloud](https://www.sonarsource.com/products/sonarcloud/) are widely used static analysis solutions for continuous code quality, security inspection, and fix remediation.
 The platform supports over in 30+ languages, frameworks, and IaC platforms, including Java, JavaScript, TypeScript, C#, Python, C, C++, and [many more](https://www.sonarsource.com/knowledge/languages/).
+
 
 ## Quick Start
 
@@ -62,7 +62,7 @@ jobs:
         # Disabling shallow clones is recommended for improving the relevancy of reporting
         fetch-depth: 0
     - name: SonarQube Scan
-      uses: step-security/sonarqube-scan-action@v8
+      uses: step-security/sonarqube-scan-action@v9
       env:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 ```
@@ -128,7 +128,7 @@ Read more information on how to analyze your code [here](https://docs.sonarsourc
 You can change the analysis base directory by using the optional input `projectBaseDir` like this:
 
 ```yaml
-- uses: step-security/sonarqube-scan-action@v8
+- uses: step-security/sonarqube-scan-action@v9
   with:
     projectBaseDir: app/src
 ```
@@ -138,9 +138,9 @@ You can change the analysis base directory by using the optional input `projectB
 In case you need to specify the version of the Sonar Scanner, you can use the `scannerVersion` option:
 
 ```yaml
-- uses: step-security/sonarqube-scan-action@v8
+- uses: step-security/sonarqube-scan-action@v9
   with:
-    scannerVersion: 6.2.0.4584
+    scannerVersion: 8.2.0.6438
 ```
 
 #### `args`
@@ -148,7 +148,7 @@ In case you need to specify the version of the Sonar Scanner, you can use the `s
 In case you need to add additional analysis parameters, and you do not wish to set them in the `sonar-project.properties` file, you can use the `args` option:
 
 ```yaml
-- uses: step-security/sonarqube-scan-action@v8
+- uses: step-security/sonarqube-scan-action@v9
   with:
     projectBaseDir: app/src
     args: >
@@ -197,7 +197,7 @@ The specified URL overrides the default address: `https://binaries.sonarsource.c
 This can be useful when the runner executing the action is self-hosted and has regulated or no access to the Internet:
 
 ```yaml
-- uses: step-security/sonarqube-scan-action@v8
+- uses: step-security/sonarqube-scan-action@v9
   with:
     scannerBinariesUrl: https://my.custom.binaries.url.com/Distribution/sonar-scanner-cli/
 ```
@@ -208,7 +208,7 @@ If the server specified by `scannerBinariesUrl` requires authentication, you can
 The value is passed directly as the `Authorization` HTTP header, so you must include the scheme (e.g. `Bearer`, `Basic`):
 
 ```yaml
-- uses: step-security/sonarqube-scan-action@v8
+- uses: step-security/sonarqube-scan-action@v9
   with:
     scannerBinariesUrl: https://my.custom.binaries.url.com/Distribution/sonar-scanner-cli/
     scannerBinariesAuthHeader: ${{ secrets.BINARIES_AUTH_HEADER }}
@@ -221,7 +221,7 @@ Store the full header value (e.g. `Bearer mytoken`) in the GitHub secret to avoi
 By default, the action verifies the OpenPGP signature of the SonarScanner CLI binary before executing it. You can disable this verification using the `skipSignatureVerification` option:
 
 ```yaml
-- uses: step-security/sonarqube-scan-action@v8
+- uses: step-security/sonarqube-scan-action@v9
   with:
     skipSignatureVerification: true
 ```
@@ -229,7 +229,9 @@ By default, the action verifies the OpenPGP signature of the SonarScanner CLI bi
 > [!NOTE]
 > Signature verification requires `gpg` and `dirmngr` to be installed on the runner. GitHub-hosted runners include both, but some self-hosted runners or containers may not.
 >
-> If your runner accesses the internet through a proxy, the action automatically picks up the `HTTPS_PROXY` or `https_proxy` environment variable when fetching the public key from the keyserver. `HTTP_PROXY` is intentionally not used as a fallback, since keyservers are accessed over TLS (`hkps://`).
+> The SonarSource public key (fingerprint `679F1EE92B19609DE816FDE81DB198F93525EC1A`) is fetched from `https://binaries.sonarsource.com/sonarsource-public.key`. Keyservers (`keyserver.ubuntu.com`, then `keys.openpgp.org`) are only used when that key cannot be downloaded or does not verify the signature, for instance for older scanner versions signed by a retired signing subkey.
+>
+> If your runner accesses the internet through a proxy, the action automatically picks up the `HTTPS_PROXY` or `https_proxy` environment variable when fetching the public key. `HTTP_PROXY` is intentionally not used as a fallback, since keyservers are accessed over TLS (`hkps://`).
 >
 > **Version history:**
 > - Introduced in **v7.2** with a default value of `true` to avoid breaking existing workflows on runners without `dirmngr`.
@@ -249,7 +251,7 @@ More information about possible analysis parameters can be found:
 Here is an example of how you can pass a certificate (in PEM format) to the Scanner truststore:
 
 ```yaml
-- uses: step-security/sonarqube-scan-action@v8
+- uses: step-security/sonarqube-scan-action@v9
   env:
     SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
@@ -259,7 +261,7 @@ Here is an example of how you can pass a certificate (in PEM format) to the Scan
 If your source code file names contain special characters that are not covered by the locale range of `en_US.UTF-8`, you can configure your desired locale like this:
 
 ```yaml
-- uses: step-security/sonarqube-scan-action@v8
+- uses: step-security/sonarqube-scan-action@v9
   env:
     SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }} # or https://sonarcloud.io
@@ -313,7 +315,7 @@ jobs:
         # Disabling shallow clones is recommended for improving the relevancy of reporting
         fetch-depth: 0
     - name: SonarQube Scan
-      uses: step-security/sonarqube-scan-action@v8
+      uses: step-security/sonarqube-scan-action@v9 # Ex: v8.3.0 or sha1, See the latest version at https://github.com/marketplace/actions/official-sonarqube-scan
       env:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
 ```
@@ -353,7 +355,7 @@ jobs:
         # build-preparation steps
         # build-wrapper-linux-x86-64 --out-dir ${{ env.BUILD_WRAPPER_OUT_DIR }} build-command
     - name: SonarQube Scan
-      uses: step-security/sonarqube-scan-action@v8
+      uses: step-security/sonarqube-scan-action@v9
       env:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         SONAR_ROOT_CERT: ${{ secrets.SONAR_ROOT_CERT }}
@@ -406,7 +408,7 @@ jobs:
         # Disabling shallow clones is recommended for improving the relevancy of reporting
         fetch-depth: 0
     - name: SonarQube Scan
-      uses: step-security/sonarqube-scan-action@v8
+      uses: step-security/sonarqube-scan-action@v9
       env:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}
@@ -456,7 +458,7 @@ jobs:
         # build-preparation steps
         # build-wrapper-linux-x86-64 --out-dir ${{ env.BUILD_WRAPPER_OUT_DIR }} build-command
     - name: SonarQube Scan
-      uses: step-security/sonarqube-scan-action@v8
+      uses: step-security/sonarqube-scan-action@v9
       env:
         SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         SONAR_HOST_URL: ${{ vars.SONAR_HOST_URL }}

@@ -1,8 +1,10 @@
-import { g as getExecOutput, a as addPath, i as info, s as setOutput, b as setFailed, c as axios, e as error, d as exec, f as startGroup, h as endGroup } from './index-mazpkIpv.js';
-import * as fs from 'fs';
+import { g as getExecOutput, a as addPath, i as info, s as setOutput, b as setFailed, c as axios, e as error, d as exec, f as startGroup, h as extractZip, j as endGroup } from './index-C-05RDwJ.js';
+import * as fs from 'node:fs';
+import * as path$1 from 'node:path';
 import * as path from 'path';
 import 'os';
 import 'crypto';
+import 'fs';
 import 'http';
 import 'https';
 import 'net';
@@ -56,6 +58,25 @@ import 'zlib';
 // along with this program; if not, write to the Free Software Foundation,
 // Inc., 51 Franklin Street, Fifth Floor, Boston, MA  02110-1301, USA.
 
+
+const DEFAULT_SONARQUBE_CLOUD_URL = "https://sonarcloud.io";
+const SONARQUBE_CLOUD_URL_BY_REGION = new Map([
+  ["us", "https://sonarqube.us"],
+  ["au", "https://sonarqube.au"],
+]);
+
+/**
+ * Resolve the server to download the build wrapper from.
+ * SONAR_HOST_URL takes precedence, otherwise SonarQube Cloud is assumed,
+ * using SONAR_REGION to select the region (same as the scanner).
+ */
+function getSonarHostUrl({ SONAR_HOST_URL, SONAR_REGION }) {
+  if (SONAR_HOST_URL) {
+    return SONAR_HOST_URL.replace(/\/$/, "");
+  }
+  const region = SONAR_REGION?.trim().toLowerCase();
+  return SONARQUBE_CLOUD_URL_BY_REGION.get(region) ?? DEFAULT_SONARQUBE_CLOUD_URL;
+}
 
 /**
  * Compute all names and paths related to the build wrapper
@@ -220,24 +241,20 @@ async function installMacOSPackages() {
  * These RUNNER_XX env variables come from GitHub by default.
  * See https://docs.github.com/en/actions/reference/workflows-and-actions/variables#default-environment-variables
  *
- * If SONAR_HOST_URL is omitted, we assume sonarcloud.io
+ * If SONAR_HOST_URL is omitted, we assume SonarQube Cloud (region given by SONAR_REGION)
  */
 function getEnvVariables() {
-  const sonarHostUrl = process.env.SONAR_HOST_URL
-    ? process.env.SONAR_HOST_URL.replace(/\/$/, "")
-    : "https://sonarcloud.io";
-
   return {
     runnerOS: process.env.RUNNER_OS,
     runnerArch: process.env.RUNNER_ARCH,
     runnerTemp: process.env.RUNNER_TEMP,
-    sonarHostUrl,
+    sonarHostUrl: getSonarHostUrl(process.env),
   };
 }
 
 async function downloadAndInstallBuildWrapper(downloadUrl, runnerEnv) {
   const { runnerArch, runnerOS, runnerTemp } = runnerEnv;
-  const tmpZipPath = path.join(
+  const tmpZipPath = path$1.join(
     runnerTemp,
     `build-wrapper-${runnerOS}-${runnerArch}.zip`
   );
@@ -253,7 +270,7 @@ async function downloadAndInstallBuildWrapper(downloadUrl, runnerEnv) {
   await exec("curl", ["-sSLo", tmpZipPath, downloadUrl]);
 
   info("Decompressing");
-  await exec("unzip", ["-o", "-d", runnerTemp, tmpZipPath]);
+  await extractZip(tmpZipPath, runnerTemp);
 
   endGroup();
 }
@@ -288,5 +305,5 @@ async function run() {
   }
 }
 
-run();
+await run();
 //# sourceMappingURL=install-build-wrapper.js.map
