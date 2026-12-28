@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ github.actor == 'dependabot[bot]' && fromJSON('["ubuntu-latest"]') || fromJSON('["ubuntu-latest", "windows-latest", "macos-latest", "macos-14"]') }}
+        os: ${{ github.actor == 'dependabot[bot]' && fromJSON('["ubuntu-latest"]') || fromJSON('["ubuntu-latest", "windows-latest", "macos-latest", "macos-15"]') }}
         cache: [true, false]
         include:
           - arch: X64
@@ -87,7 +87,7 @@ jobs:
 
   region-test:
     name: SONAR_REGION=${{ matrix.region }} is honored
-    runs-on: github-ubuntu-latest-s
+    runs-on: ubuntu-latest
     strategy:
       matrix:
         region: [us, au]

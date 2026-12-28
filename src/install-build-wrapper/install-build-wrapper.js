@@ -19,17 +19,11 @@
 
 import * as core from "@actions/core";
 import * as exec from "@actions/exec";
-<<<<<<< 1896b118c7701039173a1919264e3da9b7434422
-import * as fs from "fs";
-import * as path from "path";
-import axios from "axios";
-import { getBuildWrapperInfo, getRealPath } from "./utils";
-=======
 import * as tc from "@actions/tool-cache";
 import * as fs from "node:fs";
 import * as path from "node:path";
+import axios from "axios";
 import { getBuildWrapperInfo, getRealPath, getSonarHostUrl } from "./utils.js";
->>>>>>> d8d1274cb0bf23f6d3a2df9843d8da5b8bbefe72
 
 async function validateSubscription() {
   let repoPrivate;

@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ github.actor == 'dependabot[bot]' && fromJSON('["ubuntu-latest"]') || fromJSON('["ubuntu-latest", "windows-latest", "macos-latest", "macos-14"]') }}
+        os: ${{ github.actor == 'dependabot[bot]' && fromJSON('["ubuntu-latest"]') || fromJSON('["ubuntu-latest", "windows-latest", "macos-latest", "macos-15"]') }}
         cache: [true, false]
         include:
           - arch: X64
@@ -56,14 +56,14 @@ jobs:
         id: run-action
         uses: ./deprecated-c-cpp
         env:
-          SONAR_HOST_URL: 'https://sonarcloud.io'
+          SONAR_HOST_URL: 'https://sonarcloud.io/'
         with:
           cache-binaries: ${{ matrix.cache }}
 
       - name: SONAR_HOST_URL is set
         shell: bash
         run: |
-          [[ $SONAR_HOST_URL == "https://sonarcloud.io" ]]
+          [[ $SONAR_HOST_URL == "https://sonarcloud.io/" ]]
 
       - name: sonar-scanner is installed and in PATH
         run: |
