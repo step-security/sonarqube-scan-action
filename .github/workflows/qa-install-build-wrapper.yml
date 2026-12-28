@@ -19,7 +19,7 @@ jobs:
           - arch: X64
           - os: macos-latest
             arch: ARM64
-          - os: macos-14
+          - os: macos-15
             arch: ARM64
     runs-on: ${{ matrix.os }}
     steps:
@@ -42,6 +42,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0 # Shallow clones should be disabled for a better relevancy of analysis
+
+      - name: Reject unzip on Windows
+        if: runner.os == 'Windows'
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/no-unzip"
+          printf '#!/usr/bin/env bash\necho "Unexpected unzip invocation" >&2\nexit 1\n' > "$RUNNER_TEMP/no-unzip/unzip"
+          chmod +x "$RUNNER_TEMP/no-unzip/unzip"
+          echo "$RUNNER_TEMP/no-unzip" >> "$GITHUB_PATH"
 
       - name: Run SonarQube C/C++ action
         id: run-action
@@ -76,10 +85,32 @@ jobs:
         run: |
           ("$BINARY" || true) | grep "build-wrapper, version "
 
+  region-test:
+    name: SONAR_REGION=${{ matrix.region }} is honored
+    runs-on: github-ubuntu-latest-s
+    strategy:
+      matrix:
+        region: [us, au]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Run SonarQube C/C++ action with ${{ matrix.region }} region
+        id: run-action
+        uses: ./install-build-wrapper
+        env:
+          SONAR_REGION: ${{ matrix.region }}
+
+      - name: build-wrapper-binary output is correct
+        shell: bash
+        env:
+          BINARY: ${{ steps.run-action.outputs.build-wrapper-binary }}
+        run: |
+          ("$BINARY" || true) | grep "build-wrapper, version "
+
   qa-gate:
     name: QA Install Build Wrapper - gate
     runs-on: ubuntu-latest
-    needs: [output-test]
+    needs: [output-test, region-test]
     if: always()
     steps:
       - name: Harden the runner (Audit all outbound calls)

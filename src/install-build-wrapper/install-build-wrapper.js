@@ -19,10 +19,17 @@
 
 import * as core from "@actions/core";
 import * as exec from "@actions/exec";
+<<<<<<< 1896b118c7701039173a1919264e3da9b7434422
 import * as fs from "fs";
 import * as path from "path";
 import axios from "axios";
 import { getBuildWrapperInfo, getRealPath } from "./utils";
+=======
+import * as tc from "@actions/tool-cache";
+import * as fs from "node:fs";
+import * as path from "node:path";
+import { getBuildWrapperInfo, getRealPath, getSonarHostUrl } from "./utils.js";
+>>>>>>> d8d1274cb0bf23f6d3a2df9843d8da5b8bbefe72
 
 async function validateSubscription() {
   let repoPrivate;
@@ -71,18 +78,14 @@ async function installMacOSPackages() {
  * These RUNNER_XX env variables come from GitHub by default.
  * See https://docs.github.com/en/actions/reference/workflows-and-actions/variables#default-environment-variables
  *
- * If SONAR_HOST_URL is omitted, we assume sonarcloud.io
+ * If SONAR_HOST_URL is omitted, we assume SonarQube Cloud (region given by SONAR_REGION)
  */
 function getEnvVariables() {
-  const sonarHostUrl = process.env.SONAR_HOST_URL
-    ? process.env.SONAR_HOST_URL.replace(/\/$/, "")
-    : "https://sonarcloud.io";
-
   return {
     runnerOS: process.env.RUNNER_OS,
     runnerArch: process.env.RUNNER_ARCH,
     runnerTemp: process.env.RUNNER_TEMP,
-    sonarHostUrl,
+    sonarHostUrl: getSonarHostUrl(process.env),
   };
 }
 
@@ -104,7 +107,7 @@ async function downloadAndInstallBuildWrapper(downloadUrl, runnerEnv) {
   await exec.exec("curl", ["-sSLo", tmpZipPath, downloadUrl]);
 
   core.info("Decompressing");
-  await exec.exec("unzip", ["-o", "-d", runnerTemp, tmpZipPath]);
+  await tc.extractZip(tmpZipPath, runnerTemp);
 
   core.endGroup();
 }
@@ -139,4 +142,4 @@ async function run() {
   }
 }
 
-run();
+await run();
